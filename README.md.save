@@ -1,0 +1,22 @@
+# 🏏 Cricketer Vision – Face Recognition AI
+
+Cricketer Vision is a Face Recognition system that identifies international cricketers from images and displays their career statistics.
+
+## 🚀 Features
+- Face detection using MTCNN
+- Face embeddings via FaceNet
+- Player classification using SVM
+- Confidence threshold control
+- Flask-based web interface
+- Clean UI with real-time prediction
+
+## 🧠 Tech Stack
+- Python
+- Flask
+- TensorFlow / Keras
+- FaceNet
+- OpenCV
+- Scikit-learn
+- Pandas
+
+## 📂 Project Structure

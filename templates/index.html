@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cricketer Vision</title>
+
+    <!-- ALL CSS HERE -->
+    <style>
+        :root {
+            --bg: #020617;
+            --bg-elevated: #020617;
+            --bg-soft: #020617;
+            --border-subtle: #111827;
+            --accent: #22c55e;
+            --accent-soft: rgba(34,197,94,0.2);
+            --accent-strong: #16a34a;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --danger: #f97373;
+        }
+
+        * ,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 80%);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            border-right: 1px solid var(--border-subtle);
+            padding: 20px 18px;
+            background: linear-gradient(160deg, #020617 0%, #020617 50%, #020617 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: radial-gradient(circle at top left, var(--accent) 0, #14532d 45%, #020617 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #020617;
+            font-size: 0.9rem;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .logo-title {
+            font-weight: 600;
+        }
+
+        .logo-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .nav-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .nav-item-active {
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text-main);
+            border: 1px solid var(--accent-soft);
+        }
+
+        .nav-dot,
+        .nav-dot-muted {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--accent);
+        }
+
+        .nav-dot-muted {
+            background: #4b5563;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .main {
+            padding: 20px 22px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .topbar h1 {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+        }
+
+        .topbar p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .topbar-chip {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            padding: 16px 16px 14px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-header h2 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .card-header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .upload-zone {
+            position: relative;
+            border-radius: 14px;
+            border: 1px dashed #374151;
+            background: radial-gradient(circle at top left, rgba(34,197,94,0.08), #020617 60%);
+            padding: 18px 16px;
+            cursor: pointer;
+            transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .upload-zone-active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(34,197,94,0.4);
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-content {
+            text-align: center;
+        }
+
+        .upload-icon {
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .upload-content h3 {
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+
+        .upload-content p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .preview-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .preview-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .preview-box {
+            border-radius: 14px;
+            border: 1px solid #1f2937;
+            background: radial-gradient(circle at top, rgba(15,23,42,0.8), #020617 60%);
+            height: 210px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .preview-placeholder {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .preview-box img {
+            max-height: 100%;
+            max-width: 100%;
+            display: none;
+        }
+
+        .controls-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+            gap: 14px;
+            margin-top: 4px;
+        }
+
+        .control label {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+        }
+
+        #threshold-value {
+            font-size: 0.85rem;
+            width: 42px;
+            text-align: right;
+            color: var(--text-main);
+        }
+
+        .control-hint {
+            font-size: 0.78rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .pill-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .pill {
+            flex: 1;
+            padding: 6px 8px;
+            border-radius: 999px;
+            border: 1px solid #1f2937;
+            background: #020617;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .pill-active {
+            border-color: var(--accent-soft);
+            background: rgba(15,23,42,0.9);
+            color: var(--text-main);
+        }
+
+        .pill-disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #020617;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(34,197,94,0.40);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.04);
+        }
+
+        .primary-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 5px 15px rgba(34,197,94,0.35);
+        }
+
+        .card-result { position: relative; }
+
+        .result-box {
+            flex: 1;
+            border-radius: 14px;
+            border: 1px solid #1f2937;
+            background: radial-gradient(circle at top right, rgba(34,197,94,0.12), #020617 50%);
+            padding: 12px 12px 10px;
+        }
+
+        .result-placeholder {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #6b7280;
+            font-size: 0.88rem;
+        }
+
+        .radar {
+            width: 72px;
+            height: 72px;
+            border-radius: 999px;
+            border: 1px dashed #374151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radar-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 16px rgba(34,197,94,0.6);
+        }
+
+        .loader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            border: 3px solid #1f2937;
+            border-top-color: var(--accent);
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .player-header .label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+        }
+
+        .player-header h3 {
+            font-size: 1.05rem;
+        }
+
+        .confidence-chip {
+            padding: 4px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--accent-soft);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .confidence-chip span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .stats-layout {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .stat-panel {
+            background: rgba(15,23,42,0.9);
+            border-radius: 12px;
+            border: 1px solid #111827;
+            padding: 8px 10px;
+        }
+
+        .stat-panel h4 {
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .stat-row span:last-child { color: var(--text-main); }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.88rem;
+        }
+
+        .footer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: auto;
+        }
+
+        .footer-separator { opacity: 0.6; }
+
+        @media (max-width: 960px) {
+            .app-shell { grid-template-columns: 1fr; }
+            .sidebar {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .sidebar-footer { display: none; }
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .controls-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-mark">CV</div>
+            <div class="logo-text">
+                <span class="logo-title">Cricketer Vision</span>
+                <span class="logo-sub">Face Recognition AI</span>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <span class="nav-label">Session</span>
+            <ul>
+                <li class="nav-item nav-item-active">
+                    <span class="nav-dot"></span>
+                    Live Prediction
+                </li>
+                <li class="nav-item">
+                    <span class="nav-dot nav-dot-muted"></span>
+                    History (coming soon)
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p class="model-name">SVM + FaceNet Embeddings</p>
+            <p class="model-meta">Trained on international cricketers dataset.</p>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>Live Player Identification</h1>
+                <p>Upload a cricketer image and get instant identification with detailed career statistics.</p>
+            </div>
+            <div class="topbar-chip">Demo build · v1.0</div>
+        </header>
+
+        <section class="grid">
+            <section class="card">
+                <div class="card-header">
+                    <h2>Upload Image</h2>
+                    <p>Supported formats: JPG, PNG. Clear frontal faces give best accuracy.</p>
+                </div>
+
+                <div class="upload-zone" id="drop-zone">
+                    <input type="file" id="image-input" accept="image/*">
+                    <div class="upload-content">
+                        <div class="upload-icon">⬆</div>
+                        <h3>Drop image here</h3>
+                        <p>or click to browse from your device</p>
+                        <span class="hint">Max size 10 MB</span>
+                    </div>
+                </div>
+
+                <div class="preview-wrapper">
+                    <span class="preview-label">Preview</span>
+                    <div class="preview-box" id="preview-box">
+                        <span class="preview-placeholder">Waiting for an image…</span>
+                        <img id="preview-img" alt="Preview">
+                    </div>
+                </div>
+
+                <div class="controls-row">
+                    <div class="control">
+                        <label for="threshold">Confidence threshold</label>
+                        <div class="slider-row">
+                            <input type="range" id="threshold" min="0.1" max="0.95" step="0.01" value="0.45">
+                            <span id="threshold-value">0.45</span>
+                        </div>
+                        <p class="control-hint">
+                            Lower threshold shows more predictions; higher threshold is stricter.
+                        </p>
+                    </div>
+
+                    <div class="control">
+                        <label>Mode</label>
+                        <div class="pill-row">
+                            <button type="button" class="pill pill-active">Single player</button>
+                            <button type="button" class="pill pill-disabled">Multi‑face (soon)</button>
+                        </div>
+                        <button type="button" id="predict-btn" class="primary-btn">
+                            Run Prediction
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card-result">
+                <div class="card-header">
+                    <h2>Prediction Result</h2>
+                    <p id="result-subtitle">No prediction yet. Upload an image to start.</p>
+                </div>
+
+                <div id="result-box" class="result-box result-empty">
+                    <div class="result-placeholder">
+                        <div class="radar">
+                            <span class="radar-dot"></span>
+                        </div>
+                        <p>Player details will appear here after prediction.</p>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <footer class="footer">
+            <span>Cricketer Vision © 2025</span>
+            <span class="footer-separator">•</span>
+            <span>Built with Flask · FaceNet · SVM Classifier</span>
+        </footer>
+    </main>
+</div>
+
+<!-- JS kept inside same file -->
+<script>
+    const thresholdInput = document.getElementById('threshold');
+    const thresholdValue = document.getElementById('threshold-value');
+    thresholdInput.addEventListener('input', () => {
+        thresholdValue.textContent = Number(thresholdInput.value).toFixed(2);
+    });
+
+    const fileInput = document.getElementById('image-input');
+    const dropZone = document.getElementById('drop-zone');
+    const previewImg = document.getElementById('preview-img');
+    const previewBox = document.getElementById('preview-box');
+    const previewPlaceholder = document.querySelector('.preview-placeholder');
+
+    const openFileDialog = () => fileInput.click();
+    dropZone.addEventListener('click', openFileDialog);
+
+    ['dragenter','dragover'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.add('upload-zone-active');
+        });
+    });
+
+    ['dragleave','drop'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove('upload-zone-active');
+        });
+    });
+
+    dropZone.addEventListener('drop', e => {
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            fileInput.files = e.dataTransfer.files;
+            showPreview(file);
+        }
+    });
+
+    fileInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (file) showPreview(file);
+    });
+
+    function showPreview(file) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+            previewImg.src = ev.target.result;
+            previewImg.style.display = 'block';
+            previewPlaceholder.style.display = 'none';
+            previewBox.classList.remove('preview-empty');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    const resultBox = document.getElementById('result-box');
+    const resultSubtitle = document.getElementById('result-subtitle');
+    const predictBtn = document.getElementById('predict-btn');
+
+    predictBtn.addEventListener('click', async () => {
+        const file = fileInput.files[0];
+        if (!file) {
+            alert('Please upload an image first.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('threshold', thresholdInput.value);
+
+        resultBox.classList.add('result-loading');
+        resultBox.innerHTML = `
+            <div class="loader">
+                <div class="spinner"></div>
+                <p>Analyzing player face…</p>
+            </div>
+        `;
+        resultSubtitle.textContent = 'Model is analyzing the uploaded face.';
+
+        try {
+            const resp = await fetch('/predict', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!resp.ok) throw new Error('Server error');
+
+            const data = await resp.json();
+            if (!data.success) {
+                resultBox.className = 'result-box';
+                resultBox.innerHTML = `<p class="error-msg">${data.message}</p>`;
+                resultSubtitle.textContent = 'Prediction failed.';
+                return;
+            }
+
+            const p = data.player;
+            const stats = data.stats;
+            const conf = data.confidence;
+
+            resultBox.className = 'result-box';
+            resultSubtitle.textContent = `Prediction complete · Confidence ${conf.toFixed(2)}`;
+
+            resultBox.innerHTML = `
+                <div class="player-header">
+                    <div>
+                        <p class="label">Identified player</p>
+                        <h3>${p.replaceAll('_', ' ')}</h3>
+                    </div>
+                    <div class="confidence-chip">
+                        Confidence: <span>${conf.toFixed(2)}</span>
+                    </div>
+                </div>
+
+                <div class="stats-layout">
+                    <section class="stat-panel">
+                        <h4>ODI</h4>
+                        <div class="stat-row">
+                            <span>Matches</span><span>${stats.ODI_Mat}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Runs</span><span>${stats.ODI_Runs}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Average</span><span>${stats.ODI_Ave}</span>
+                        </div>
+                    </section>
+
+                    <section class="stat-panel">
+                        <h4>T20I</h4>
+                        <div class="stat-row">
+                            <span>Matches</span><span>${stats.T20_Mat}</span>
+                        </div>
+                            <div class="stat-row">
+                            <span>Runs</span><span>${stats.T20_Runs}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Average</span><span>${stats.T20_Ave}</span>
+                        </div>
+                    </section>
+
+                    <section class="stat-panel">
+                        <h4>Test</h4>
+                        <div class="stat-row">
+                            <span>Matches</span><span>${stats.Test_Mat}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Runs</span><span>${stats.Test_Runs}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Average</span><span>${stats.Test_Ave}</span>
+                        </div>
+                    </section>
+
+                    <section class="stat-panel">
+                        <h4>IPL</h4>
+                        <div class="stat-row">
+                            <span>Matches</span><span>${stats.IPL_Mat}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Runs</span><span>${stats.IPL_Runs}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Wickets</span><span>${stats.IPL_Wkts}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Econ</span><span>${stats.IPL_Econ}</span>
+                        </div>
+                    </section>
+                </div>
+            `;
+        } catch (err) {
+            resultBox.className = 'result-box';
+            resultBox.innerHTML = `<p class="error-msg">Error: ${err.message}</p>`;
+            resultSubtitle.textContent = 'Prediction failed.';
+        }
+    });
+</script>
+</body>
+</html>
