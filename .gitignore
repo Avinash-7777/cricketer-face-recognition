@@ -1,25 +1,22 @@
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.env
-venv/
-
-# Models & large files
+# Models
 *.h5
 *.pkl
 *.joblib
 
-# Uploaded images
-static/upload.jpg
+# Dataset
+dataset/
 
-# OS
-.DS_Store
-Thumbs.db
+# Python cache
+__pycache__/
+*.pyc
 
 # Jupyter
 .ipynb_checkpoints/
 
-# Logs
-*.log
+# Virtual env
+venv/
+env/
+
+# OS files
+.DS_Store
+Thumbs.db
